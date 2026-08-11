@@ -8,7 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<!-- GitHub Pages serves these with a ten-minute cache, so a browser that has
+     already seen the page keeps running the old scripts after a deploy. Bump
+     ?v= on every change and the new version wins immediately — nobody should
+     have to know to hard-refresh on the morning of a session. -->
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 
@@ -16,7 +20,7 @@
 <main id="app"></main>
 <footer id="keys"></footer>
 
-<script src="content.js"></script>
-<script src="app.js"></script>
+<script src="content.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
