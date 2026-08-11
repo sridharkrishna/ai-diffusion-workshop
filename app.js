@@ -19,7 +19,8 @@ const S = {
   last: null,           // id of the task just captured, for the landing animation
   sheet: null,          // 'questions' · 'export' · null
   sel: null,            // id of the task lit on both grids, or null
-  pinned: false         // a clicked selection holds when the mouse leaves
+  pinned: false,        // a clicked selection holds when the mouse leaves
+  seedFn: 0             // which function's seed tasks are on the capture screen
 };
 
 /* Which capture step belongs under which STEP_LABELS heading. */
@@ -281,8 +282,14 @@ function viewCapture() {
   let body = '', foot = '';
 
   if (S.step === 0) {
-    const seeds = SEEDS.map((s, i) =>
-      `<button class="seed" data-seed="${i}">${esc(s[0])}</button>`).join('');
+    /* Two rows: the functions, then the tasks of whichever is chosen. A flat
+       list of thirty-two would be unreadable, and the function row is itself
+       the message — this instrument takes a task from anywhere in the
+       organisation, not only from the room's own function. */
+    const fns = SEEDS.map((g, i) =>
+      `<button class="seed-fn${i === S.seedFn ? ' on' : ''}" data-seedfn="${i}">${esc(g.fn)}</button>`).join('');
+    const seeds = SEEDS[S.seedFn].tasks.map((t, i) =>
+      `<button class="seed" data-seed="${i}">${esc(t[0])}</button>`).join('');
     const rungs = RUNGS.map((r, i) =>
       `<button class="rung-opt" data-rung="${r.key}" aria-pressed="${d.rung === r.key}">
          <span class="n">${i + 1}</span><span class="t">${r.label}</span>
@@ -306,7 +313,8 @@ function viewCapture() {
           </div>
         </div>
         <div>
-          <span class="field-label">${FIELDS.seedLabel}</span>
+          <span class="field-label">${FIELDS.seedFnLabel}</span>
+          <div class="seed-fns">${fns}</div>
           <div class="seeds">${seeds}</div>
         </div>
       </div>
@@ -776,9 +784,13 @@ document.addEventListener('click', e => {
     return;
   }
 
+  /* Switching function must not throw away what has already been typed. */
+  const seedFn = hit('[data-seedfn]');
+  if (seedFn) { readFields(); S.seedFn = +seedFn.dataset.seedfn; return render(); }
+
   const seed = hit('[data-seed]');
   if (seed) {
-    const s = SEEDS[+seed.dataset.seed];
+    const s = SEEDS[S.seedFn].tasks[+seed.dataset.seed];
     readFields();
     S.draft.task = s[0]; S.draft.owner = s[1]; S.draft.rung = s[2];
     return render();

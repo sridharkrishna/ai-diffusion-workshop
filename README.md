@@ -62,8 +62,16 @@ Capturing one task takes six screens: the task itself, then return, maturity, ha
 detection, permission. Each screen carries **the exact question to ask the room** in
 marigold — that is the run sheet, at the moment you need it.
 
-If the room is slow to offer anything, the first screen has ten real HR tasks you can insert
-with one click. They arrive unscored; the room still argues every number.
+Any role, in any function. A CHRO plans the workforce of the whole organisation, and the
+tasks worth arguing about are rarely in their own function — so the first screen carries a
+library of thirty-two real tasks across eight functions: customer service, finance, sales,
+operations, technology, legal and risk, marketing, HR. Pick a function and its tasks appear;
+one click fills the task, the role and the rung. They arrive unscored, so the room still
+argues every number.
+
+The titles are the ones an Indian org chart uses — executive, associate, assistant manager,
+module lead — and several tasks exist only here: GST input credit, PF queries, KYC, L1
+triage. The room should recognise its own people on that list.
 
 ## Reading the map
 

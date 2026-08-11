@@ -21,7 +21,7 @@
    Questions are the brief's own, unedited — the room should recognise them. */
 const PARTS = [
   { no: "Part 01", title: "Map your own task inventory",
-    q: "Name one role in your organisation. Then name the six things it actually does in a week.",
+    q: "Name one role in your organisation — any function, not only your own. Then name the six things it actually does in a week.",
     qs: [
       "Which processes in your organisation genuinely meet the AI readiness bar today, and which only appear to?",
       "How do you weigh ROI against the cost of errors when deciding whether to automate a task?",
@@ -224,19 +224,70 @@ const CASE_PANE = {
 };
 
 /* ---------------------------------------------------------------- seeds
-   Insurance against a quiet room. Text only and unscored — the room still
-   argues every number. Ten tasks that exist in every HR function present. */
+   Insurance against a quiet room, and the thing that tells the room what kind
+   of task this instrument is for. An HR-only list would say the exercise is
+   about the HR function — but a CHRO plans the workforce of the whole
+   organisation, and the interesting tasks are almost never their own.
+
+   So: eight functions, four tasks each, deliberately spanning the places work
+   actually sits. Pick a function and its tasks appear. Text only and unscored;
+   the room still argues every number.
+
+   Any role can be typed instead. These exist to start the argument, not to
+   bound it. Each entry is [task, whose role, which rung does it today].
+
+   Titles are the ones an Indian org chart actually uses — executive, associate,
+   assistant manager, module lead — not their Anglo equivalents, and several
+   tasks are ones only an Indian firm has: GST input credit, PF queries, KYC,
+   L1 triage. The room should recognise its own people on this list. */
 const SEEDS = [
-  ["Shortlisting CVs against a job description", "Recruiter", "entry"],
-  ["Resolving a payroll query", "HR shared services", "entry"],
-  ["Writing a job description", "HR business partner", "mid"],
-  ["Moderating appraisal ratings across a function", "HR business partner", "senior"],
-  ["Reading exit interviews for a pattern", "HR analytics", "mid"],
-  ["Producing onboarding documentation", "L&D", "entry"],
-  ["Taking a grievance intake call", "Employee relations", "mid"],
-  ["Building the annual workforce plan", "Head of HR", "senior"],
-  ["Scheduling interview panels", "Recruitment coordinator", "entry"],
-  ["Answering an employee policy question", "HR shared services", "entry"]
+  { fn: "Customer service", tasks: [
+    ["L1 ticket triage",                     "Service desk executive",    "entry"],
+    ["Resolving a billing dispute",          "Customer care executive",   "entry"],
+    ["Handling a complaint escalation",      "Service team lead",         "mid"],
+    ["Quality-scoring recorded calls",       "Quality analyst",           "mid"] ] },
+
+  { fn: "Finance", tasks: [
+    ["Matching an invoice to its purchase order", "Accounts payable executive", "entry"],
+    ["Reconciling GST input credit",         "Finance executive",         "entry"],
+    ["Preparing the monthly close",          "Assistant manager, finance","mid"],
+    ["Assessing a credit application",       "Credit analyst",            "mid"] ] },
+
+  { fn: "Sales", tasks: [
+    ["Qualifying an inbound lead",           "Inside sales executive",    "entry"],
+    ["Settling a distributor's monthly claim","Sales support executive",  "entry"],
+    ["Forecasting the pipeline",             "Sales operations",          "mid"],
+    ["Approving a non-standard discount",    "Regional sales head",       "senior"] ] },
+
+  { fn: "Operations", tasks: [
+    ["Inspecting incoming material",         "Quality inspector",         "entry"],
+    ["Investigating a delivery failure",     "Logistics executive",       "entry"],
+    ["Building the shift roster",            "Plant supervisor",          "mid"],
+    ["Forecasting demand for a product line","Demand planner",            "mid"] ] },
+
+  { fn: "Technology", tasks: [
+    ["Writing unit tests",                   "Associate software engineer","entry"],
+    ["Triaging a production alert",          "Production support engineer","entry"],
+    ["Reviewing a pull request",             "Module lead",               "mid"],
+    ["Designing a system integration",       "Solution architect",        "senior"] ] },
+
+  { fn: "Legal & risk", tasks: [
+    ["Completing customer KYC checks",       "KYC analyst",               "entry"],
+    ["First-pass contract redlining",        "Contracts executive",       "entry"],
+    ["Reviewing a standard NDA",             "Legal counsel",             "mid"],
+    ["Signing off a regulatory filing",      "Head of compliance",        "senior"] ] },
+
+  { fn: "Marketing", tasks: [
+    ["Drafting campaign copy",               "Content executive",         "entry"],
+    ["Reporting campaign performance",       "Marketing analyst",         "entry"],
+    ["Segmenting a customer list",           "CRM executive",             "mid"],
+    ["Briefing an agency",                   "Brand manager",             "mid"] ] },
+
+  { fn: "HR", tasks: [
+    ["Shortlisting CVs against a job description", "Talent acquisition executive", "entry"],
+    ["Resolving a payroll or PF query",      "HR shared services",        "entry"],
+    ["Taking a grievance intake call",       "Employee relations",        "mid"],
+    ["Moderating appraisal ratings",         "HR business partner",       "senior"] ] }
 ];
 
 /* ---------------------------------------------------------------- the list
@@ -251,7 +302,7 @@ const LIST = {
 /* ---------------------------------------------------------------- chrome */
 const EMPTY = {
   head: "Name a task and the room will place it.",
-  sub: "Not a role and not a department — one task, the way somebody in the room would describe it to a colleague. It goes through the same three filters every time, and nobody gets to assert where it lands.",
+  sub: "Any role, in any function — not only your own. Not a role and not a department either: one task, the way somebody in the room would describe it to a colleague. It goes through the same three filters every time, and nobody gets to assert where it lands.",
   cta: "Press N to start"
 };
 
@@ -259,12 +310,13 @@ const STEP_LABELS = ["The task", "Filter 01 · worth doing", "Filter 02 · safe 
 
 const FIELDS = {
   taskQ: "What is the task?",
-  taskSay: "Make them say it as a verb. “Recruitment” is a department; “shortlisting CVs against a job description” is a task you can actually score.",
+  taskSay: "Make them say it as a verb. “Procurement” is a department; “matching an invoice to its purchase order” is a task you can actually score. Any function — the useful ones are rarely their own.",
   taskLabel: "The task, in the room's own words",
-  taskPlaceholder: "Shortlisting CVs against a job description",
+  taskPlaceholder: "Matching an invoice to its purchase order",
   ownerLabel: "Whose role it sits in",
-  ownerPlaceholder: "Recruiter",
-  seedLabel: "Or take one from here"
+  ownerPlaceholder: "Accounts payable executive",
+  seedLabel: "Or take one from here",
+  seedFnLabel: "Pick a function"
 };
 
 /* The bottom strip. Everything in CONTROLS is a real button as well as a key —
