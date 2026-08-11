@@ -267,10 +267,24 @@ const FIELDS = {
   seedLabel: "Or take one from here"
 };
 
-const KEYS = [
-  ["N", "new task"], ["0–4", "score"], ["↵", "next"], ["Esc", "back"],
-  ["↑ ↓", "walk the list"], ["B", "board"], ["R", "rungs"], ["C", "board case"],
-  ["?", "the questions"], ["E", "export"], ["1 2 3", "part"]
+/* The bottom strip. Everything in CONTROLS is a real button as well as a key —
+   a legend that looks like a row of controls and is not one is a trap, and a
+   facilitator standing at a laptop reaches for the mouse. It also covers the
+   case where the page has not got keyboard focus yet, which is otherwise a
+   silent dead end: nothing on screen responds and nothing says why.
+
+   HINTS are the context-dependent keys that cannot be buttons. They are shown
+   muted and set apart, so which half answers a click is obvious. */
+const CONTROLS = [
+  { key: "N", label: "New task",       act: "new" },
+  { key: "1", label: "The map",        act: "part0" },
+  { key: "2", label: "The rungs",      act: "part1" },
+  { key: "3", label: "The board case", act: "part2" },
+  { key: "?", label: "Questions",      act: "questions" },
+  { key: "E", label: "Export",         act: "export" }
+];
+const HINTS = [
+  ["0–4", "score"], ["↵", "next"], ["Esc", "back"], ["↑ ↓", "walk the list"]
 ];
 
 const RESET_CONFIRM = "Delete every task captured in this session? The room's map goes with it, and it cannot be recovered.";

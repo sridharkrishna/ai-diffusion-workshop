@@ -98,12 +98,31 @@ input { font: inherit; color: inherit; }
    ============================================================ */
 #app { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 
-#keys { flex: 0 0 auto; border-top: var(--rule); padding: clamp(6px, 0.7vh, 12px) var(--pad-x);
-        display: flex; gap: clamp(14px, 1.8vw, 36px); flex-wrap: wrap;
+/* The left half is buttons, the right half is muted hints. The split is the
+   point: it has to be obvious at a glance which items answer a click. */
+#keys { flex: 0 0 auto; border-top: var(--rule);
+        padding: clamp(4px, 0.5vh, 9px) var(--pad-x) clamp(4px, 0.5vh, 9px)
+                 calc(var(--pad-x) - clamp(6px, 0.6vw, 12px));
+        display: flex; align-items: center; gap: clamp(10px, 1.4vw, 30px); flex-wrap: wrap;
         font-family: var(--mono); font-size: clamp(9px, 0.63vw, 12px);
         letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-50); }
-#keys b { font-weight: 500; color: var(--ink); }
-#keys .spacer { margin-left: auto; }
+
+.keys-controls { display: flex; flex-wrap: wrap; gap: 2px; }
+.keybtn { font: inherit; letter-spacing: inherit; text-transform: inherit;
+          color: var(--ink-70); padding: clamp(4px, 0.45vh, 8px) clamp(6px, 0.6vw, 12px);
+          transition: background 0.12s ease, color 0.12s ease; white-space: nowrap; }
+.keybtn b { font-weight: 500; color: var(--ink); }
+.keybtn:hover { background: var(--wine); color: #fff; }
+.keybtn:hover b { color: var(--gold); }
+/* The lit control is the part currently on the wall. */
+.keybtn.on { background: var(--ink); color: #fff; }
+.keybtn.on b { color: var(--gold); }
+
+.keys-hints { display: flex; flex-wrap: wrap; gap: clamp(10px, 1.3vw, 26px);
+              margin-left: clamp(6px, 1vw, 20px); }
+.keyhint b { font-weight: 500; color: var(--ink-70); }
+.keys-mark { margin-left: auto; }
+@media (max-width: 900px) { .keys-mark { display: none; } }
 
 /* ============================================================
    BOARD — the two grids, on the wall most of the time

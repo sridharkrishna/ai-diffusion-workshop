@@ -561,9 +561,17 @@ function renderSpine() {
   </div>`;
 }
 
+/* Redrawn on every render so the strip also shows where in the session you
+   are — the lit control is the part currently on the wall. */
 function renderKeys() {
-  $('#keys').innerHTML = KEYS.map(([k, v]) => `<span><b>${k}</b> ${v}</span>`).join('')
-    + `<span class="spacer"></span><span>Takshashila Institution</span>`;
+  const here = { part0: S.part === 0, part1: S.part === 1, part2: S.part === 2 };
+  const controls = CONTROLS.map(c =>
+    `<button class="keybtn${here[c.act] ? ' on' : ''}" data-act="${c.act}">`
+    + `<b>${c.key}</b> ${c.label}</button>`).join('');
+  const hints = HINTS.map(([k, v]) => `<span class="keyhint"><b>${k}</b> ${v}</span>`).join('');
+  $('#keys').innerHTML = `<div class="keys-controls">${controls}</div>`
+    + `<div class="keys-hints">${hints}</div>`
+    + `<span class="keys-mark">Takshashila Institution</span>`;
 }
 
 /* ---------------------------------------------------------------- selection
@@ -611,6 +619,7 @@ function stepSel(delta) {
 
 function render() {
   renderSpine();
+  renderKeys();
   const v = S.view === 'capture' ? viewCapture()
           : S.view === 'verdict' ? viewVerdict()
           : S.view === 'rung'    ? viewRung()
@@ -740,6 +749,19 @@ document.addEventListener('click', e => {
   }
 
   if (hit('[data-closesheet]') || (e.target.matches('[data-sheet]'))) { S.sheet = null; return render(); }
+
+  /* The bottom strip, which is clickable as well as keyed. */
+  const act = hit('[data-act]');
+  if (act) {
+    switch (act.dataset.act) {
+      case 'new':       return startCapture();
+      case 'part0':     return setPart(0);
+      case 'part1':     return setPart(1);
+      case 'part2':     return setPart(2);
+      case 'questions': S.sheet = 'questions'; return render();
+      case 'export':    S.sheet = 'export';    return render();
+    }
+  }
   if (hit('[data-copy]')) {
     const txt = exportText();
     if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
