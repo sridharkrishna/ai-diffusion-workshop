@@ -1,0 +1,494 @@
+/* ============================================================
+   THE TASK INVENTORY — Takshashila design language
+   Tokens are §9 of the style guide, copied verbatim from the game's
+   styles.css so the two cannot break each other.
+
+   Rules: zero radius, zero shadow, hairlines only, left-aligned,
+   large type at weight 400, marigold never as small text on white.
+
+   The difference from the game's stylesheet is the type scale. The game
+   is read on a laptop at arm's length; this is read off a wall from the
+   back of a room, so every size is set in vmin-derived clamps and the
+   whole instrument fits one screen without scrolling.
+   ============================================================ */
+:root {
+  --wine:      #620d3c;
+  --wine-dark: #4a0a2e;
+  --wine-soft: #f5e6ec;
+  --gold:      #f1a222;
+  --gold-soft: #fcf0d9;
+
+  --paper:  #FFFFFF;
+  --deep:   #F7F5F2;
+  --ink:    #171413;
+  --ink-70: rgba(23,20,19,0.70);
+  --ink-50: rgba(23,20,19,0.50);
+  --ink-20: rgba(23,20,19,0.16);
+  --ink-10: rgba(23,20,19,0.08);
+
+  --cat-1: #620d3c; --cat-2: #f1a222; --cat-3: #2f6b6b;
+  --cat-4: #b8809f; --cat-5: #4a5a7a; --cat-6: #a8703a;
+  --positive: #2f6b4a;
+  --negative: #a3282d;
+
+  --sans: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --rule: 1px solid var(--ink-20);
+  --hair: 1px solid var(--ink-10);
+  --pad-x: clamp(20px, 2.6vw, 44px);
+
+  /* verdict colours — the six outcomes of the funnel */
+  --v-now:     var(--cat-1);
+  --v-loop:    var(--cat-3);
+  --v-appears: var(--gold);
+  --v-blocked: var(--cat-5);
+  --v-cold:    rgba(23,20,19,0.42);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+body {
+  font-family: var(--sans);
+  font-size: clamp(14px, 1.05vw, 20px);
+  line-height: 1.45;
+  color: var(--ink); background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  display: flex; flex-direction: column;
+}
+h1, h2, h3 { font-weight: 400; margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+button { font: inherit; color: inherit; background: none; border: none; padding: 0;
+         cursor: pointer; text-align: left; }
+input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+
+/* Type scale note: every size the ROOM reads is clamped to cap around 16–28px
+   at a 1920-wide projection. The earlier caps were tuned by eye on a laptop and
+   measured 11–12px on the wall, which is unreadable past the third row.
+   Operator chrome — the key legend, hints, the seed list — stays small on
+   purpose: it is read from the keyboard, not from the back of the room. */
+.eyebrow { font-family: var(--mono); font-size: clamp(10px, 0.9vw, 18px);
+           letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-50); }
+.mono { font-family: var(--mono); }
+
+/* ============================================================
+   THE SPINE — which part of the session we are in
+   ============================================================ */
+#spine { border-bottom: var(--rule); flex: 0 0 auto; background: var(--paper); }
+.spine-inner { display: flex; align-items: stretch; }
+.spine-part { padding: clamp(9px, 0.9vh, 16px) var(--pad-x); border-right: var(--hair);
+              flex: 0 0 auto; min-width: clamp(190px, 17vw, 320px); }
+.spine-no { font-family: var(--mono); font-size: clamp(9px, 0.62vw, 12px);
+            letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-50); }
+.spine-title { font-size: clamp(15px, 1.18vw, 24px); letter-spacing: -0.01em; margin-top: 2px; }
+.spine-q { flex: 1 1 auto; padding: clamp(9px, 0.9vh, 16px) var(--pad-x);
+           display: flex; align-items: center; color: var(--ink-70);
+           font-size: clamp(13px, 0.96vw, 19px); font-weight: 300; }
+.spine-count { flex: 0 0 auto; padding: clamp(9px, 0.9vh, 16px) var(--pad-x);
+               border-left: var(--hair); text-align: right; }
+.spine-count-fig { font-size: clamp(20px, 1.7vw, 34px); line-height: 1; }
+.spine-count-label { font-family: var(--mono); font-size: clamp(8.5px, 0.78vw, 15px);
+                     letter-spacing: 0.13em; text-transform: uppercase;
+                     color: var(--ink-50); margin-top: 4px; }
+
+/* ============================================================
+   MAIN — one screen, never scrolls
+   ============================================================ */
+#app { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+
+#keys { flex: 0 0 auto; border-top: var(--rule); padding: clamp(6px, 0.7vh, 12px) var(--pad-x);
+        display: flex; gap: clamp(14px, 1.8vw, 36px); flex-wrap: wrap;
+        font-family: var(--mono); font-size: clamp(9px, 0.63vw, 12px);
+        letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-50); }
+#keys b { font-weight: 500; color: var(--ink); }
+#keys .spacer { margin-left: auto; }
+
+/* ============================================================
+   BOARD — the two grids, on the wall most of the time
+   ============================================================ */
+.board { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+/* Third column is the task list. It costs each plot roughly a tenth of its
+   width, paid deliberately: without it the numbers on the dots are a key to
+   nothing, and the room cannot read the map unless somebody is driving. */
+.grids { flex: 1 1 auto; min-height: 0; display: grid;
+         grid-template-columns: 1fr 1fr clamp(230px, 18vw, 350px); }
+/* Narrower side gutters than the page's --pad-x: with three columns the space
+   between the panels is pure loss, and it comes straight out of the plots. */
+.grid-panel { min-width: 0; min-height: 0;
+              padding: clamp(12px, 1.5vh, 26px) clamp(12px, 1.35vw, 26px)
+                       clamp(8px, 1vh, 16px); display: flex; flex-direction: column; }
+.grid-panel:first-child { padding-left: var(--pad-x); }
+.grid-panel + .grid-panel { border-left: var(--hair); }
+.grid-head { flex: 0 0 auto; margin-bottom: clamp(6px, 0.9vh, 14px); }
+.grid-name { font-size: clamp(14px, 1.35vw, 28px); letter-spacing: -0.01em; }
+.grid-sub { font-family: var(--mono); font-size: clamp(9px, 0.8vw, 16px);
+            letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-50);
+            margin-bottom: 3px; }
+
+/* plot area: y-label column, then square plot; x-label row underneath */
+.grid-body { flex: 1 1 auto; min-height: 0;
+             display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto;
+             column-gap: clamp(6px, 0.7vw, 12px); row-gap: clamp(4px, 0.5vh, 9px); }
+.axis-y { grid-column: 1; grid-row: 1; display: flex; align-items: center; }
+.axis-y span { writing-mode: vertical-rl; transform: rotate(180deg);
+               font-family: var(--mono); font-size: clamp(9px, 0.95vw, 19px);
+               letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-70); }
+.axis-x { grid-column: 2; grid-row: 2; display: flex; justify-content: flex-start;
+          font-family: var(--mono); font-size: clamp(9px, 0.95vw, 19px);
+          letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-70); }
+
+/* The plot letterboxes rather than stretches — `meet` keeps every dot a circle
+   whatever shape the panel ends up. Quadrant labels are drawn inside the SVG
+   for the same reason: an HTML overlay would drift off the frame the moment
+   the box stopped being square. */
+.plot-wrap { grid-column: 2; grid-row: 1; position: relative; min-height: 0; min-width: 0; }
+.plot-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Most HR tasks clear filter one, so the top-right corner is exactly where the
+   dots pile up — and it is also where that quadrant's label has to sit. The
+   label is therefore a background wash rather than a caption: light enough that
+   saturated dots read straight over it, dark enough to find when you look. */
+.q-lab { font-family: var(--mono); font-size: 3.1px; letter-spacing: 0.22px;
+         fill: rgba(23,20,19,0.30); }
+
+.plot-frame { fill: none; stroke: rgba(23,20,19,0.16); stroke-width: 0.35; }
+.plot-mid   { stroke: rgba(23,20,19,0.16); stroke-width: 0.35; }
+.plot-tick  { stroke: rgba(23,20,19,0.08); stroke-width: 0.3; }
+
+.dot { stroke-width: 0.5; }
+.dot.solid  { stroke: none; }
+.dot.hollow { fill: none; stroke: var(--v-cold); stroke-width: 0.6; }
+.dot-num { font-family: var(--mono); font-size: 2.1px; fill: #fff; text-anchor: middle;
+           dominant-baseline: central; letter-spacing: -0.02em; }
+.dot-num.on-light { fill: var(--v-cold); }
+
+/* Only the hit circle takes the pointer, and it is larger than the dot: hollow
+   dots are `fill: none`, so without it they would be hoverable on the stroke
+   alone. Everything else in the group is inert. */
+.dot, .dot-num, .dot-ring { pointer-events: none; }
+.dot-hit { fill: none; pointer-events: all; cursor: pointer; }
+
+.dot-g { transition: opacity 0.18s ease; }
+.dot-ring { fill: none; stroke: var(--wine); stroke-width: 0.9; opacity: 0;
+            transition: opacity 0.18s ease; }
+/* Selecting anything drops the rest of the map back so one task reads on both
+   grids at once. The ring does the work at distance — an opacity difference
+   alone is not enough to pick a dot out from the back of a room. */
+.board.has-sel .dot-g { opacity: 0.15; }
+.board.has-sel .dot-g.sel { opacity: 1; }
+.dot-g.sel .dot-ring { opacity: 1; }
+
+.dot-fresh { animation: land 0.5s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes land { from { opacity: 0; transform: scale(2.4); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .dot-fresh { animation: none; } }
+
+/* ---------- the task list: the key to the dot numbers ---------- */
+.task-list { min-width: 0; min-height: 0; border-left: var(--hair);
+             display: flex; flex-direction: column; }
+.list-head { flex: 0 0 auto; padding: clamp(12px, 1.5vh, 26px) clamp(12px, 1.1vw, 22px)
+             clamp(6px, 0.8vh, 12px); }
+.list-title { font-size: clamp(14px, 1.35vw, 28px); letter-spacing: -0.01em; }
+.list-hint { font-family: var(--mono); font-size: clamp(8.5px, 0.68vw, 13px);
+             letter-spacing: 0.06em; color: var(--ink-50); margin-top: 4px; line-height: 1.4; }
+.list-rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin;
+             padding-bottom: clamp(6px, 0.8vh, 12px); }
+
+/* An unselected row carries only the number and the task, at a size the room
+   can actually read — the owner and the scores would each cost every row a
+   line, and a key nobody can read from row six is not a key. Both appear on
+   the selected row instead. */
+.task-row { display: grid; grid-template-columns: auto auto 1fr;
+            gap: clamp(6px, 0.55vw, 11px); align-items: baseline; width: 100%;
+            padding: clamp(5px, 0.55vh, 9px) clamp(12px, 1.1vw, 20px);
+            border-top: var(--hair); transition: background 0.12s ease; }
+.task-row:first-child { border-top: none; }
+.task-row:hover { background: var(--deep); }
+.task-n { font-family: var(--mono); font-size: clamp(9px, 0.82vw, 16px);
+          color: var(--ink-50); letter-spacing: 0.05em; }
+.task-sw { width: clamp(8px, 0.62vw, 13px); height: clamp(8px, 0.62vw, 13px);
+           flex: 0 0 auto; align-self: center; }
+.task-sw.hollow { background: none !important; border: 2px solid var(--v-cold); }
+.task-body { min-width: 0; }
+.task-name { display: block; font-size: clamp(11px, 1.05vw, 21px); line-height: 1.28; }
+.task-owner { display: none; font-family: var(--mono);
+              font-size: clamp(8px, 0.7vw, 14px); letter-spacing: 0.06em;
+              color: var(--ink-50); margin-top: 3px; }
+/* Hidden until the row is selected: it answers "why did it land there?" in the
+   place the eye is already looking, which costs no layout of its own. */
+.task-why { display: none; font-family: var(--mono);
+            font-size: clamp(8.5px, 0.78vw, 15px); line-height: 1.55;
+            color: var(--wine); margin-top: clamp(4px, 0.5vh, 8px); }
+.task-why b { font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.task-row.sel { background: var(--wine); }
+.task-row.sel .task-n { color: rgba(255,255,255,0.6); }
+.task-row.sel .task-name { color: #fff; }
+.task-row.sel .task-owner { display: block; color: rgba(255,255,255,0.55); }
+.task-row.sel .task-why { display: block; color: var(--gold); }
+.task-row.sel .task-sw.hollow { border-color: rgba(255,255,255,0.7); }
+
+/* ---------- the tally strip ---------- */
+.tally { flex: 0 0 auto; border-top: var(--rule); display: grid;
+         grid-template-columns: repeat(6, 1fr); }
+.tally-cell { padding: clamp(8px, 1vh, 16px) clamp(10px, 1vw, 22px); border-left: var(--hair);
+              min-width: 0; }
+.tally-cell:first-child { border-left: none; }
+.tally-row { display: flex; align-items: baseline; gap: clamp(6px, 0.55vw, 11px); }
+.tally-fig { font-size: clamp(22px, 2.4vw, 50px); line-height: 1; }
+.tally-swatch { width: clamp(9px, 0.72vw, 14px); height: clamp(9px, 0.72vw, 14px);
+                flex: 0 0 auto; align-self: center; }
+.tally-swatch.hollow { background: none !important; border: 2px solid var(--v-cold); }
+.tally-label { font-family: var(--mono); font-size: clamp(8.5px, 0.88vw, 17px);
+               letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-50);
+               margin-top: clamp(4px, 0.5vh, 8px); line-height: 1.35; }
+.tally-cell.lead .tally-label { color: var(--ink-70); }
+
+/* ============================================================
+   CAPTURE — one task through the funnel, in front of the room
+   ============================================================ */
+.capture { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+           padding: clamp(16px, 2.4vh, 40px) var(--pad-x) clamp(12px, 1.6vh, 26px); }
+.cap-head { flex: 0 0 auto; display: flex; align-items: baseline;
+            gap: clamp(10px, 1.2vw, 24px); border-bottom: var(--hair);
+            padding-bottom: clamp(8px, 1vh, 16px); }
+.cap-step { font-family: var(--mono); font-size: clamp(9px, 0.64vw, 13px);
+            letter-spacing: 0.16em; text-transform: uppercase; color: var(--wine); }
+.cap-task { color: var(--ink-70); font-size: clamp(12px, 0.9vw, 18px);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cap-task b { font-weight: 500; color: var(--ink); }
+
+.cap-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+            justify-content: center; gap: clamp(10px, 1.4vh, 24px);
+            padding: clamp(10px, 1.6vh, 28px) 0; }
+.cap-q { font-size: clamp(24px, 2.5vw, 54px); line-height: 1.12; letter-spacing: -0.02em;
+         max-width: 22ch; }
+.cap-say { font-family: var(--mono); font-size: clamp(11px, 0.98vw, 20px);
+           line-height: 1.5; color: var(--wine); max-width: 62ch;
+           border-left: 2px solid var(--gold); padding-left: clamp(10px, 0.9vw, 18px); }
+
+/* text entry step */
+.cap-fields { display: flex; flex-direction: column; gap: clamp(10px, 1.4vh, 22px);
+              max-width: 1100px; }
+.field-label { font-family: var(--mono); font-size: clamp(9px, 0.8vw, 16px);
+               letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-50);
+               display: block; margin-bottom: clamp(4px, 0.5vh, 8px); }
+.field-input { width: 100%; border: none; border-bottom: 2px solid var(--ink-20);
+               background: none; padding: clamp(5px, 0.6vh, 10px) 0;
+               font-size: clamp(19px, 1.7vw, 38px); font-weight: 300; letter-spacing: -0.01em; }
+.field-input:focus { outline: none; border-bottom-color: var(--wine); }
+.field-input::placeholder { color: var(--ink-20); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 40px); }
+
+/* 0–4 scales */
+.scales { display: flex; flex-direction: column; gap: clamp(12px, 1.8vh, 30px); }
+.scale-name { font-family: var(--mono); font-size: clamp(10px, 0.9vw, 18px);
+              letter-spacing: 0.13em; text-transform: uppercase;
+              margin-bottom: clamp(5px, 0.7vh, 11px); }
+.scale-name b { color: var(--wine); font-weight: 500; }
+.scale-name .hint { color: var(--ink-50); letter-spacing: 0.06em; text-transform: none;
+                    font-size: 0.92em; }
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); border: var(--rule); }
+.scale-opt { padding: clamp(8px, 1.1vh, 18px) clamp(8px, 0.8vw, 16px); border-left: var(--hair);
+             transition: background 0.12s ease; min-width: 0; }
+.scale-opt:first-child { border-left: none; }
+.scale-opt:hover { background: var(--deep); }
+.scale-opt .n { font-family: var(--mono); font-size: clamp(10px, 0.85vw, 17px);
+                color: var(--ink-50); letter-spacing: 0.1em; }
+.scale-opt .t { font-size: clamp(12px, 1.25vw, 26px); margin-top: clamp(2px, 0.3vh, 6px);
+                line-height: 1.25; }
+.scale-opt[aria-pressed="true"] { background: var(--wine); }
+.scale-opt[aria-pressed="true"] .n { color: rgba(255,255,255,0.6); }
+.scale-opt[aria-pressed="true"] .t { color: #fff; }
+
+/* filter 3 — three permission buttons */
+.perms { display: grid; grid-template-columns: repeat(3, 1fr); border: var(--rule); }
+.perm { padding: clamp(12px, 1.7vh, 30px) clamp(12px, 1.1vw, 24px); border-left: var(--hair);
+        transition: background 0.12s ease; }
+.perm:first-child { border-left: none; }
+.perm:hover { background: var(--deep); }
+.perm .n { font-family: var(--mono); font-size: clamp(10px, 0.85vw, 17px);
+           color: var(--ink-50); letter-spacing: 0.1em; }
+.perm .t { font-size: clamp(16px, 1.4vw, 30px); margin-top: clamp(3px, 0.4vh, 7px);
+           letter-spacing: -0.01em; }
+.perm .d { font-size: clamp(11px, 1.05vw, 21px); color: var(--ink-50);
+           margin-top: clamp(3px, 0.4vh, 7px); line-height: 1.35; }
+
+/* rung picker */
+.rungs { display: grid; grid-template-columns: repeat(3, 1fr); border: var(--rule); }
+.rung-opt { padding: clamp(9px, 1.2vh, 20px) clamp(10px, 1vw, 20px); border-left: var(--hair); }
+.rung-opt:first-child { border-left: none; }
+.rung-opt:hover { background: var(--deep); }
+.rung-opt .n { font-family: var(--mono); font-size: clamp(9.5px, 0.82vw, 16px);
+               color: var(--ink-50); letter-spacing: 0.1em; }
+.rung-opt .t { font-size: clamp(13px, 1.3vw, 27px); margin-top: 2px; }
+.rung-opt[aria-pressed="true"] { background: var(--ink); }
+.rung-opt[aria-pressed="true"] .n { color: rgba(255,255,255,0.55); }
+.rung-opt[aria-pressed="true"] .t { color: #fff; }
+
+.cap-foot { flex: 0 0 auto; display: flex; align-items: center;
+            gap: clamp(10px, 1.2vw, 24px); border-top: var(--hair);
+            padding-top: clamp(8px, 1vh, 16px); }
+.btn { font-family: var(--mono); font-size: clamp(10px, 0.7vw, 14px); letter-spacing: 0.1em;
+       text-transform: uppercase; padding: clamp(9px, 1.1vh, 17px) clamp(18px, 1.7vw, 34px);
+       background: var(--wine); color: #fff; transition: background 0.15s ease; }
+.btn:hover { background: var(--wine-dark); }
+.btn[disabled] { background: var(--ink-20); color: var(--ink-50); cursor: default; }
+.btn.ghost { background: none; border: var(--rule); color: var(--ink); }
+.btn.ghost:hover { background: var(--deep); }
+.cap-foot .spacer { margin-left: auto; }
+.cap-hint { font-family: var(--mono); font-size: clamp(9px, 0.62vw, 12px);
+            letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-50); }
+
+/* seed list — insurance against a quiet room */
+.seeds { display: flex; flex-wrap: wrap; gap: clamp(5px, 0.5vw, 10px); max-width: 1100px; }
+.seed { font-family: var(--mono); font-size: clamp(9.5px, 0.66vw, 13px);
+        letter-spacing: 0.04em; padding: clamp(5px, 0.6vh, 10px) clamp(8px, 0.8vw, 15px);
+        border: var(--rule); color: var(--ink-70); }
+.seed:hover { background: var(--wine); border-color: var(--wine); color: #fff; }
+
+/* ============================================================
+   VERDICT — the reveal
+   ============================================================ */
+.verdict { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+           padding: clamp(16px, 2.4vh, 40px) var(--pad-x) clamp(12px, 1.6vh, 26px); }
+.verdict-body { flex: 1 1 auto; min-height: 0; display: grid;
+                grid-template-columns: 1.35fr 1fr; gap: clamp(20px, 2.6vw, 56px);
+                align-items: center; }
+.verdict-stamp { display: inline-block; font-family: var(--mono);
+                 font-size: clamp(9.5px, 0.85vw, 17px); letter-spacing: 0.16em;
+                 text-transform: uppercase; padding: clamp(5px, 0.6vh, 10px) clamp(10px, 0.9vw, 18px);
+                 color: #fff; margin-bottom: clamp(10px, 1.4vh, 24px); }
+.verdict-stamp.on-gold { color: var(--ink); font-weight: 500; }
+.verdict-head { font-size: clamp(26px, 2.7vw, 60px); line-height: 1.1; letter-spacing: -0.025em;
+                max-width: 18ch; }
+.verdict-task { font-family: var(--mono); font-size: clamp(10px, 0.9vw, 18px);
+                letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-50);
+                margin-bottom: clamp(8px, 1vh, 16px); }
+.verdict-body p.why { font-size: clamp(14px, 1.35vw, 28px); font-weight: 300; line-height: 1.45;
+                      color: var(--ink-70); max-width: 46ch; margin-top: clamp(10px, 1.4vh, 24px); }
+.verdict-say { font-family: var(--mono); font-size: clamp(11px, 0.98vw, 20px); line-height: 1.5;
+               color: var(--wine); border-left: 2px solid var(--gold);
+               padding-left: clamp(10px, 0.9vw, 18px); margin-top: clamp(12px, 1.6vh, 28px);
+               max-width: 52ch; }
+.readout { border-top: var(--rule); }
+.readout-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+               gap: clamp(8px, 0.9vw, 18px); padding: clamp(8px, 1.1vh, 18px) 0;
+               border-bottom: var(--hair); }
+.readout-f { font-family: var(--mono); font-size: clamp(9px, 0.82vw, 16px);
+             letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-50); }
+.readout-t { font-size: clamp(13px, 1.25vw, 25px); }
+.readout-v { font-family: var(--mono); font-size: clamp(10px, 0.85vw, 17px);
+             letter-spacing: 0.11em; text-transform: uppercase; }
+.readout-v.pass { color: var(--positive); }
+.readout-v.fail { color: var(--negative); }
+
+/* ============================================================
+   RUNG VIEW — part 2
+   ============================================================ */
+.pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+        padding: clamp(16px, 2.4vh, 40px) var(--pad-x) clamp(12px, 1.6vh, 26px);
+        overflow: hidden; }
+.pane-head { flex: 0 0 auto; margin-bottom: clamp(12px, 1.8vh, 30px); }
+.pane-title { font-size: clamp(22px, 2.1vw, 46px); letter-spacing: -0.02em; line-height: 1.1; }
+.pane-lede { font-size: clamp(13px, 1.3vw, 27px); font-weight: 300; color: var(--ink-70);
+             max-width: 60ch; margin-top: clamp(6px, 0.8vh, 13px); }
+.pane-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+             justify-content: center; gap: clamp(12px, 1.8vh, 30px); }
+
+.rung-row { display: grid; grid-template-columns: clamp(150px, 14vw, 280px) 1fr auto;
+            align-items: center; gap: clamp(12px, 1.3vw, 28px);
+            padding: clamp(9px, 1.2vh, 20px) 0; border-bottom: var(--hair); }
+.rung-label { font-size: clamp(15px, 1.45vw, 30px); }
+.rung-label .sub { display: block; font-family: var(--mono);
+                   font-size: clamp(9px, 0.8vw, 16px); letter-spacing: 0.1em;
+                   text-transform: uppercase; color: var(--ink-50); margin-top: 3px; }
+.rung-bar { display: flex; height: clamp(22px, 2.6vh, 44px); background: var(--ink-10); }
+.rung-seg { height: 100%; border-right: 1px solid rgba(255,255,255,0.4); }
+.rung-seg:last-child { border-right: none; }
+.rung-n { font-size: clamp(17px, 1.75vw, 36px); min-width: 2.4ch; text-align: right; }
+.rung-n .of { font-family: var(--mono); font-size: 0.5em; color: var(--ink-50);
+              letter-spacing: 0.08em; }
+
+.legend { display: flex; flex-wrap: wrap; gap: clamp(12px, 1.4vw, 30px);
+          font-family: var(--mono); font-size: clamp(9px, 0.82vw, 16px);
+          letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-50); }
+.legend span { display: flex; align-items: center; gap: clamp(5px, 0.5vw, 9px); }
+.legend i { width: clamp(9px, 0.7vw, 14px); height: clamp(9px, 0.7vw, 14px); display: block; }
+.legend i.hollow { background: none !important; border: 2px solid var(--v-cold); }
+
+/* ============================================================
+   BOARD CASE — part 3
+   ============================================================ */
+.case-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: var(--rule);
+             border-left: var(--hair); }
+.case-cell { padding: clamp(12px, 1.7vh, 30px) clamp(12px, 1.1vw, 24px);
+             border-right: var(--hair); border-bottom: var(--hair); min-width: 0; }
+.case-fig { font-size: clamp(30px, 3vw, 66px); line-height: 1; letter-spacing: -0.03em; }
+.case-fig.wine { color: var(--wine); }
+.case-fig.gold { color: var(--gold); }
+.case-label { font-family: var(--mono); font-size: clamp(9px, 0.82vw, 16px);
+              letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-50);
+              margin-top: clamp(6px, 0.8vh, 13px); line-height: 1.4; }
+.case-lines { border-top: var(--rule); }
+.case-line { display: grid; grid-template-columns: auto 1fr; gap: clamp(10px, 1.1vw, 22px);
+             padding: clamp(9px, 1.2vh, 20px) 0; border-bottom: var(--hair); align-items: baseline; }
+.case-no { font-family: var(--mono); font-size: clamp(9.5px, 0.82vw, 16px);
+           letter-spacing: 0.1em; color: var(--wine); }
+.case-text { font-size: clamp(14px, 1.35vw, 28px); font-weight: 300; line-height: 1.4; }
+.case-text b { font-weight: 500; }
+
+/* ============================================================
+   EMPTY / OVERLAY
+   ============================================================ */
+.empty { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center;
+         padding: var(--pad-x); gap: clamp(10px, 1.4vh, 24px); }
+.empty-head { font-size: clamp(26px, 2.7vw, 60px); line-height: 1.1; letter-spacing: -0.025em;
+              max-width: 20ch; }
+.empty-sub { font-size: clamp(14px, 1.35vw, 28px); font-weight: 300; color: var(--ink-70);
+             max-width: 50ch; }
+
+.sheet { position: fixed; inset: 0; background: rgba(23,20,19,0.55); z-index: 50;
+         display: flex; align-items: center; justify-content: center; padding: var(--pad-x); }
+.sheet-inner { background: var(--paper); border: var(--rule); max-width: 900px; width: 100%;
+               max-height: 86vh; overflow: auto; padding: clamp(20px, 2.6vh, 44px); }
+.sheet-title { font-size: clamp(20px, 1.8vw, 38px); letter-spacing: -0.02em;
+               margin-bottom: clamp(10px, 1.3vh, 22px); }
+.sheet-q { padding: clamp(8px, 1vh, 16px) 0; border-bottom: var(--hair);
+           font-size: clamp(13px, 1.3vw, 27px); font-weight: 300; }
+.sheet-q .qn { font-family: var(--mono); font-size: 0.66em; letter-spacing: 0.1em;
+               color: var(--wine); margin-right: 0.8em; }
+.sheet-foot { display: flex; gap: clamp(8px, 0.9vw, 18px); margin-top: clamp(14px, 1.8vh, 30px); }
+.sheet pre { font-family: var(--mono); font-size: clamp(10px, 0.7vw, 13px); line-height: 1.6;
+             white-space: pre-wrap; background: var(--deep); padding: clamp(12px, 1.4vh, 24px);
+             border: var(--hair); max-height: 46vh; overflow: auto; }
+
+/* The instrument is built for a projector — one screen, never scrolling. In a
+   small or short window there is simply not enough height for that, and forcing
+   it collapses the plot through the tally underneath it. Below the size this is
+   built for, stop pretending it is one screen and let the page scroll. */
+@media (max-width: 900px), (max-height: 640px) {
+  html, body { height: auto; overflow: auto; }
+  body { min-height: 100%; }
+  #app { flex: 1 0 auto; }
+  .board, .capture, .verdict, .pane { min-height: 0; }
+  .grids { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
+  .grid-panel { min-height: 0; }
+  .grid-panel + .grid-panel { border-left: none; border-top: var(--hair); }
+  .task-list { border-left: none; border-top: var(--hair); }
+  .list-rows { overflow-y: visible; }
+  .grid-body { min-height: 0; }
+  .plot-wrap { min-height: 300px; aspect-ratio: 1; }
+  .spine-q { display: none; }
+  .cap-body, .pane-body { justify-content: flex-start; }
+}
+@media (max-width: 900px) {
+  .tally { grid-template-columns: repeat(3, 1fr); }
+  .tally-cell:nth-child(4) { border-left: none; }
+  .tally-cell:nth-child(n+4) { border-top: var(--hair); }
+  .case-grid { grid-template-columns: repeat(2, 1fr); }
+  .verdict-body { grid-template-columns: 1fr; align-content: center; }
+  .field-row { grid-template-columns: 1fr; }
+  .scale { grid-template-columns: 1fr; }
+  .scale-opt { border-left: none; border-top: var(--hair); }
+  .scale-opt:first-child { border-top: none; }
+}
